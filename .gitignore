@@ -1,4 +1,5 @@
 .libs/
 tests/shots/
+tests/tmp/
 __pycache__/
 *.pyc
