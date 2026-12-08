@@ -1883,6 +1883,8 @@
     state.sub = '';
     ssSet(K_CHIP, v);
     ssSet(K_SUB, '');
+    $('#newSubBar').hidden = true;
+    $('#newSubInput').value = '';
     render();
     window.scrollTo({top:0, behavior:'smooth'});
   });
