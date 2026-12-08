@@ -847,6 +847,7 @@
       state.cols = res[1].map(function(c){ return String(c.name); })
         .filter(function(n){ return DEFAULT_COLS.indexOf(n) === -1; })
         .sort(function(a,b){ return a.localeCompare(b, 'ko'); });
+      state.colsLoaded = true;
       state.subs = res[2].map(function(s){
         return { id: String(s.id), parent: String(s.parent || ''), name: String(s.name || '') };
       }).filter(function(s){ return s.parent && s.name; });
@@ -1100,6 +1101,7 @@
     sheetOpen: null,
     items: [],      /* what Supabase last gave us */
     cols: [],       /* extra collections, DEFAULT_COLS excluded */
+    colsLoaded: false,
     subs: [],       /* {id,parent,name} — 대분류별 소분류 */
     subsLoaded: false,
     loading: true,
@@ -1114,7 +1116,7 @@
   }
   function renderChips(items){
     var box = $('#chips');    var cols = allCollections();
-    if(state.chip !== 'all' && state.chip !== 'fav' && cols.indexOf(state.chip) === -1) state.chip = 'all';
+    if(state.colsLoaded && state.chip !== 'all' && state.chip !== 'fav' && cols.indexOf(state.chip) === -1) state.chip = 'all';
     var html = '';
     html += chipHTML('all', '전체', chipCount(items,'all'), null);
     html += chipHTML('fav', '⭐ 즐겨찾기', chipCount(items,'fav'), null);
