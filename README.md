@@ -35,6 +35,7 @@
 | `make_icons.py` | 아이콘 생성 스크립트 (Pillow) |
 | `tests/test_supabase.py` | Playwright 검증 — DB 로드·추가/수정/삭제/즐겨찾기 영속성, 360·390·1024px 오버플로·콘솔 에러 |
 | `tests/test_subcollection.py` | Playwright 검증 — 대분류›소분류 뱃지·2단 칩·소분류 검색·새 소분류 저장·백업 JSON·오버플로·콘솔 에러 |
+| `tests/test_subcollection_extra.py` | 새 소분류 UI 생성→DB 저장→새로고침 유지, 구버전(v1) 백업 복원 호환 (끝나면 임시 소분류 자동 삭제) |
 | `tests/test_import.py` | 인스타 JSON 가져오기·백업 왕복 검증 (끝나면 테스트 데이터 자동 삭제) |
 
 테스트 실행 (로컬 서버 기준):
@@ -43,6 +44,7 @@
 python3 -m http.server 8777 &
 LD_LIBRARY_PATH=$PWD/.libs/usr/lib/x86_64-linux-gnu python3 tests/test_supabase.py http://127.0.0.1:8777/
 LD_LIBRARY_PATH=$PWD/.libs/usr/lib/x86_64-linux-gnu python3 tests/test_subcollection.py http://127.0.0.1:8777/
+LD_LIBRARY_PATH=$PWD/.libs/usr/lib/x86_64-linux-gnu python3 tests/test_subcollection_extra.py http://127.0.0.1:8777/
 LD_LIBRARY_PATH=$PWD/.libs/usr/lib/x86_64-linux-gnu python3 tests/test_import.py http://127.0.0.1:8777/
 ```
 
