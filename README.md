@@ -18,7 +18,8 @@
 | URL | `https://yzyymojordiququfmcun.supabase.co` |
 | 리전 | Northeast Asia (Seoul) `ap-northeast-2` |
 
-- 테이블: `bookmarks`(`id`, `url`, `title`, `collection`, `tags` jsonb, `memo`, `author`, `fav`, `created`, `updated`), `collections`(`name`, `created`)
+- 테이블: `bookmarks`(`id`, `url`, `title`, `collection`, `subcollection`, `tags` jsonb, `memo`, `author`, `fav`, `created`, `updated`), `collections`(`name`, `created`), `subcollections`(`id`, `parent`, `name`, `created`)
+- `subcollections`가 대분류(`parent`) › 소분류(`name`) 관계를 담당합니다. `bookmarks.subcollection`은 소분류 이름(빈 문자열이면 대분류만)
 - 두 테이블 모두 **RLS 활성화** + `anon`·`authenticated` 정책(select/insert/update/delete)
 - 앱은 REST(`/rest/v1/...`)를 `fetch`로 직접 호출합니다. `index.html`에는 **public `anon` key만** 들어 있습니다.
 - 스키마·정책·초기 데이터 SQL: 저장소 바깥 `work/supabase-collection-bookmark-schema.sql`
@@ -33,6 +34,7 @@
 | `icon-192.png`, `icon-512.png`, `icon-maskable-512.png`, `apple-touch-icon.png` | 아이콘 |
 | `make_icons.py` | 아이콘 생성 스크립트 (Pillow) |
 | `tests/test_supabase.py` | Playwright 검증 — DB 로드·추가/수정/삭제/즐겨찾기 영속성, 360·390·1024px 오버플로·콘솔 에러 |
+| `tests/test_subcollection.py` | Playwright 검증 — 대분류›소분류 뱃지·2단 칩·소분류 검색·새 소분류 저장·백업 JSON·오버플로·콘솔 에러 |
 | `tests/test_import.py` | 인스타 JSON 가져오기·백업 왕복 검증 (끝나면 테스트 데이터 자동 삭제) |
 
 테스트 실행 (로컬 서버 기준):
@@ -40,14 +42,17 @@
 ```bash
 python3 -m http.server 8777 &
 LD_LIBRARY_PATH=$PWD/.libs/usr/lib/x86_64-linux-gnu python3 tests/test_supabase.py http://127.0.0.1:8777/
+LD_LIBRARY_PATH=$PWD/.libs/usr/lib/x86_64-linux-gnu python3 tests/test_subcollection.py http://127.0.0.1:8777/
 LD_LIBRARY_PATH=$PWD/.libs/usr/lib/x86_64-linux-gnu python3 tests/test_import.py http://127.0.0.1:8777/
 ```
 
 ## 기능
 
-- 제목·메모·`#태그`·컬렉션·URL·작성자·플랫폼 이름으로 실시간 검색
-- 컬렉션(폴더)·즐겨찾기·플랫폼 필터
+- 제목·메모·`#태그`·대분류·소분류·URL·작성자·플랫폼 이름으로 실시간 검색
+- 대분류 칩 한 줄 + 선택한 대분류의 소분류 칩 한 줄(2단 필터), 즐겨찾기·플랫폼 필터
+- 카드 배지는 `대분류 › 소분류` (소분류가 없으면 대분류만)
+- 저장/수정 폼에서 소분류 선택 또는 `+ 새 소분류` 직접 입력 — 새 소분류는 `subcollections`에 함께 등록
 - 카드 전체를 누르면 원본 링크가 새 탭(외부 앱)으로 열림 — 추가한 링크도 바로 열림
 - 카드 푸터와 저장 폼의 `📋 복사` 버튼 (클립보드 API + execCommand 폴백)
-- 새 카드 저장·수정·삭제(확인 단계), 새 컬렉션 만들기
-- 인스타 JSON 내려받기 파일 가져오기, JSON 백업/복원
+- 새 카드 저장·수정·삭제(확인 단계), 새 대분류·새 소분류 만들기
+- 인스타 JSON 내려받기 파일 가져오기, JSON 백업/복원 (백업 v2: `subcollection`·`subcollections` 포함, 구버전 백업도 복원 가능)

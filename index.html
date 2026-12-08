@@ -166,6 +166,10 @@
   .chip.on .cdot{box-shadow:0 0 0 1.5px rgba(255,255,255,.35)}
   .chip.add{border-style:dashed;color:var(--ink-3);border-color:var(--line)}
   .chip:active{transform:scale(.98)}
+  .chipbar.subbar{padding-bottom:9px}
+  .chipbar.subbar .chips{border-top:1px dashed var(--line-2);padding-top:8px;gap:6px}
+  .chip.sub{height:28px;padding:0 10px;font-size:12.5px;background:transparent}
+  .chip.sub.on{background:var(--accent-soft);border-color:var(--accent);color:var(--accent-ink)}
   .newcolbar{
     display:flex;gap:7px;margin-top:8px;align-items:center;
   }
@@ -188,6 +192,8 @@
   }
   .listmeta .lead{font-weight:600;color:var(--ink-2);font-size:12.5px}
   .listmeta .lead em{font-style:normal;font-family:var(--mono);color:var(--accent);font-weight:600}
+  .listmeta .lead b{font-weight:700;color:var(--ink)}
+  .listmeta .lead .cseplead{color:var(--ink-3);font-weight:400;margin:0 1px}
 
   .grid{display:grid;grid-template-columns:minmax(0,1fr);gap:11px}
   .grid > *{min-width:0}
@@ -258,6 +264,8 @@
     padding:3px 8px;border-radius:6px;letter-spacing:-.2px;
     overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
   }
+  .coltab .csep{opacity:.55;font-weight:400;margin:0 1px;flex:0 0 auto}
+  .coltab .csub{font-weight:500;opacity:.9;overflow:hidden;text-overflow:ellipsis}
   .cacts{margin-left:auto;display:flex;align-items:center;gap:2px;flex:0 0 auto}
   .cacts button{
     font-size:12px;color:var(--ink-3);padding:5px 8px;border-radius:7px;font-weight:500;
@@ -399,6 +407,9 @@
   .cchip .cdot{width:6px;height:6px;border-radius:50%;background:var(--c);flex:0 0 6px}
   .cchip.on{background:var(--ct);border-color:var(--c);color:var(--c);font-weight:700}
   .cchip.new{border-style:dashed;color:var(--ink-3)}
+  .cchip.plain{color:var(--ink-3)}
+  .cchip.plain .cdot{display:none}
+  .cchip.plain.on{background:var(--paper-2);border-color:var(--ink-3);color:var(--ink);font-weight:700}
 
   .newcol{display:flex;gap:6px;margin-top:7px}
   .newcol input{
@@ -535,7 +546,7 @@
         <span class="sic" aria-hidden="true">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 4.5 4.5"/></svg>
         </span>
-        <input id="q" type="text" inputmode="search" enterkeyhint="search" placeholder="제목 · #태그 · 인스타·스레드·카카오·네이버"
+        <input id="q" type="text" inputmode="search" enterkeyhint="search" placeholder="제목 · #태그 · 소분류 · 인스타·카카오·네이버"
                autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="북마크 검색">
         <button id="qclear" aria-label="검색어 지우기">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>
@@ -543,11 +554,20 @@
       </div>
 
       <div class="chipbar">
-        <div class="chips" id="chips" role="tablist" aria-label="컬렉션 필터"></div>
+        <div class="chips" id="chips" role="tablist" aria-label="대분류 필터"></div>
         <div class="newcolbar" id="newColBar" hidden>
-          <input id="newColInput" type="text" placeholder="새 컬렉션 이름 (예: 여행)" maxlength="20" aria-label="새 컬렉션 이름">
+          <input id="newColInput" type="text" placeholder="새 대분류 이름 (예: 여행)" maxlength="20" aria-label="새 대분류 이름">
           <button class="miniok" id="newColOk">추가</button>
           <button class="minicancel" id="newColCancel">취소</button>
+        </div>
+      </div>
+
+      <div class="chipbar subbar" id="subBar" hidden>
+        <div class="chips" id="subchips" role="tablist" aria-label="소분류 필터"></div>
+        <div class="newcolbar" id="newSubBar" hidden>
+          <input id="newSubInput" type="text" placeholder="새 소분류 이름 (예: 부산)" maxlength="20" aria-label="새 소분류 이름">
+          <button class="miniok" id="newSubOk">추가</button>
+          <button class="minicancel" id="newSubCancel">취소</button>
         </div>
       </div>
     </div>
@@ -604,11 +624,20 @@
   </div>
 
   <div class="field">
-    <label>컬렉션</label>
+    <label>대분류 <span class="opt">컬렉션</span></label>
     <div class="cchips" id="colPick"></div>
     <div class="newcol" id="formNewCol" hidden>
-      <input id="formNewColName" type="text" placeholder="새 컬렉션 이름" maxlength="20">
+      <input id="formNewColName" type="text" placeholder="새 대분류 이름" maxlength="20">
       <button type="button" class="ghostbtn sm" id="formNewColOk">추가</button>
+    </div>
+  </div>
+
+  <div class="field" id="fSubField">
+    <label>소분류 <span class="opt">선택 · 대분류 안에서 한 번 더</span></label>
+    <div class="cchips" id="subPick"></div>
+    <div class="newcol" id="formNewSub" hidden>
+      <input id="formNewSubName" type="text" placeholder="새 소분류 이름 (예: 부산)" maxlength="20">
+      <button type="button" class="ghostbtn sm" id="formNewSubOk">추가</button>
     </div>
   </div>
 
@@ -695,6 +724,7 @@
   var PALETTE_DARK  = ['#E88AA5','#7CC6B2','#A9B8EE','#C9A0E0','#E0B96E','#9CCB88','#E39A85','#A9B4C4'];
 
   var K_CHIP = 'ig.ui.chip';
+  var K_SUB  = 'ig.ui.sub';
   var K_PF   = 'ig.ui.pf';
 
   /* platforms: label shown on cards, spoken in search, colours per theme */
@@ -779,6 +809,7 @@
       url: String(o.url),
       title: String(o.title || ''),
       collection: String(o.collection || '영감·기타'),
+      subcollection: String(o.subcollection || '').trim().slice(0,20),
       tags: tags.slice(0, 20),
       memo: String(o.memo || ''),
       author: String(o.author || '').replace(/^@/,''),
@@ -790,13 +821,14 @@
   function rowToItem(r){
     return normalize({
       id: r.id, url: r.url, title: r.title, collection: r.collection,
-      tags: r.tags, memo: r.memo, author: r.author, fav: r.fav,
+      subcollection: r.subcollection, tags: r.tags, memo: r.memo, author: r.author, fav: r.fav,
       created: r.created, updated: r.updated
     }, r.id);
   }
   function itemToRow(it){
     return {
       id: it.id, url: it.url, title: it.title, collection: it.collection,
+      subcollection: it.subcollection || '',
       tags: (it.tags || []).slice(0, 20), memo: it.memo || '', author: it.author || '',
       fav: !!it.fav, created: it.created, updated: it.updated || new Date().toISOString()
     };
@@ -808,12 +840,17 @@
     setRefresh(true);
     return Promise.all([
       sbGet('bookmarks?select=*&order=created.desc'),
-      sbGet('collections?select=*')
+      sbGet('collections?select=*'),
+      sbGet('subcollections?select=id,parent,name&order=created.asc').catch(function(){ return []; })
     ]).then(function(res){
       state.items = res[0].map(rowToItem);
       state.cols = res[1].map(function(c){ return String(c.name); })
         .filter(function(n){ return DEFAULT_COLS.indexOf(n) === -1; })
         .sort(function(a,b){ return a.localeCompare(b, 'ko'); });
+      state.subs = res[2].map(function(s){
+        return { id: String(s.id), parent: String(s.parent || ''), name: String(s.name || '') };
+      }).filter(function(s){ return s.parent && s.name; });
+      state.subsLoaded = true;
       state.loading = false;
       state.loadFailed = false;
       setRefresh(false);
@@ -843,7 +880,27 @@
     state.cols.push(name);
     state.cols.sort(function(a,b){ return a.localeCompare(b, 'ko'); });
     sbSend('POST', 'collections?on_conflict=name', { name: name }, 'return=minimal,resolution=merge-duplicates')
-      .catch(function(){ toast('컬렉션을 서버에 저장하지 못했어요'); });
+      .catch(function(){ toast('대분류를 서버에 저장하지 못했어요'); });
+    return name;
+  }
+
+  /* 소분류: 대분류(parent) 안에 속한 한 단계 더 좁은 이름 */
+  function subNames(col){
+    return state.subs.filter(function(s){ return s.parent === col; })
+      .map(function(s){ return s.name; });
+  }
+  function addSubcollection(parent, name){
+    parent = String(parent||'').trim();
+    name = String(name||'').trim().replace(/\s+/g,' ').slice(0,20);
+    if(!parent || !name) return null;
+    if(subNames(parent).indexOf(name) !== -1) return name;
+    state.subs.push({ id: 'sub-' + uid(), parent: parent, name: name });
+    state.subs.sort(function(a,b){
+      if(a.parent !== b.parent) return a.parent.localeCompare(b.parent, 'ko');
+      return a.name.localeCompare(b.name, 'ko');
+    });
+    sbSend('POST', 'subcollections?on_conflict=parent,name', { id: 'sub-' + uid(), parent: parent, name: name }, 'return=minimal,resolution=merge-duplicates')
+      .catch(function(){ toast('소분류를 서버에 저장하지 못했어요'); });
     return name;
   }
 
@@ -1034,13 +1091,17 @@
   var state = {
     q: '',
     chip: ssGet(K_CHIP) || 'all',
+    sub: ssGet(K_SUB) || '',
     pf: ssGet(K_PF) || 'all',
     editing: null,
     formCol: DEFAULT_COLS[0],
+    formSub: '',
     pendingDel: null,
     sheetOpen: null,
     items: [],      /* what Supabase last gave us */
     cols: [],       /* extra collections, DEFAULT_COLS excluded */
+    subs: [],       /* {id,parent,name} — 대분류별 소분류 */
+    subsLoaded: false,
     loading: true,
     loadFailed: false
   };
@@ -1060,17 +1121,51 @@
     cols.forEach(function(c){
       html += chipHTML(c, c, chipCount(items,c), colColor(c));
     });
-    html += '<button class="chip add" data-chip="__add" type="button" aria-label="새 컬렉션 추가">+ 컬렉션</button>';
+    html += '<button class="chip add" data-chip="__add" type="button" aria-label="새 대분류 추가">+ 대분류</button>';
     box.innerHTML = html;
+    renderSubChips(items);
     updateChipFade();
   }
+  /* 두 번째 줄: 선택한 대분류의 소분류 칩 */
+  function renderSubChips(items){
+    var bar = $('#subBar'), box = $('#subchips'), addbar = $('#newSubBar');
+    if(!bar || !box) return;
+    var col = state.chip;
+    if(col === 'all' || col === 'fav'){
+      state.sub = '';
+      bar.hidden = true;
+      box.innerHTML = '';
+      if(addbar) addbar.hidden = true;
+      ssSet(K_SUB, '');
+      return;
+    }
+    var names = subNames(col);
+    if(state.subsLoaded && state.sub && names.indexOf(state.sub) === -1){ state.sub = ''; ssSet(K_SUB, ''); }
+    var inCol = items.filter(function(i){ return i.collection === col; });
+    var html = subChipHTML('', '전체', inCol.length);
+    names.forEach(function(n){
+      var n2 = inCol.filter(function(i){ return i.subcollection === n; }).length;
+      html += subChipHTML(n, n, n2);
+    });
+    html += '<button class="chip sub add" data-sub="__add" type="button" aria-label="새 소분류 추가">+ 소분류</button>';
+    box.innerHTML = html;
+    bar.hidden = false;
+    updateChipFade();
+  }
+  function subChipHTML(value, label, n){
+    var on = (state.sub || '') === value;
+    return '<button class="chip sub' + (on?' on':'') + '" role="tab" aria-selected="' + on + '" data-sub="' + esc(value) + '" type="button">'
+      + esc(label) + '<span class="n">' + n + '</span></button>';
+  }
   function updateChipFade(){
-    var el = $('#chips');
-    if(!el || !el.parentElement) return;
-    var bar = el.parentElement;
-    var max = el.scrollWidth - el.clientWidth;
-    bar.classList.toggle('fade-l', el.scrollLeft > 4);
-    bar.classList.toggle('fade-r', max - el.scrollLeft > 4);
+    ['#chips','#subchips'].forEach(function(sel){
+      var el = $(sel);
+      if(!el || !el.parentElement) return;
+      var bar = el.parentElement;
+      var max = el.scrollWidth - el.clientWidth;
+      bar.classList.toggle('fade-l', el.scrollLeft > 4);
+      bar.classList.toggle('fade-r', max - el.scrollLeft > 4);
+    });
   }
   function chipHTML(value, label, n, color){
     var on = state.chip === value;
@@ -1084,7 +1179,7 @@
   function hayOf(it){
     var pf = detectPlatform(it.url);
     return [
-      it.title, it.memo, it.collection, it.url, it.author ? '@' + it.author : '',
+      it.title, it.memo, it.collection, it.subcollection, it.url, it.author ? '@' + it.author : '',
       (it.tags||[]).join(' '), PF[pf].label, PF[pf].aliases
     ].join(' ').toLowerCase();
   }
@@ -1110,6 +1205,7 @@
     return items.filter(function(it){
       if(state.chip === 'fav' && !it.fav) return false;
       if(state.chip !== 'all' && state.chip !== 'fav' && it.collection !== state.chip) return false;
+      if(state.sub && it.subcollection !== state.sub) return false;
       if(state.pf !== 'all' && detectPlatform(it.url) !== state.pf) return false;
       if(!raw) return true;
       if(match(it, q)) return true;
@@ -1152,7 +1248,9 @@
       + '</a>'
       + '<button class="star' + (it.fav?' on':'') + '" data-act="fav" type="button" aria-pressed="' + (it.fav?'true':'false') + '" aria-label="즐겨찾기">' + STAR + '</button>'
       + '<div class="cfoot">'
-        + '<span class="coltab">' + esc(it.collection) + '</span>'
+        + '<span class="coltab">' + esc(it.collection)
+          + (it.subcollection ? '<span class="csep" aria-hidden="true">›</span><span class="csub">' + esc(it.subcollection) + '</span>' : '')
+        + '</span>'
         + '<span class="pf" style="--pc:' + pc + ';--pct:' + pct + '"><span class="pdot" aria-hidden="true"></span>' + esc(pfLabel(pf)) + '</span>'
         + '<span class="cacts"><button type="button" class="copy" data-act="copy" aria-label="링크 복사">📋 복사</button><button type="button" data-act="edit">수정</button><button type="button" data-act="del">삭제</button></span>'
       + '</div>'
@@ -1231,6 +1329,9 @@
       right = '전체 ' + total + '장';
     }else if(state.chip === 'fav'){
       lead = '즐겨찾기 <em>' + shown.length + '</em>장';
+      right = '전체 ' + total + '장';
+    }else if(state.chip !== 'all' && state.sub){
+      lead = esc(state.chip) + '<span class="cseplead">›</span><b>' + esc(state.sub) + '</b> <em>' + shown.length + '</em>장';
       right = '전체 ' + total + '장';
     }else if(state.chip !== 'all'){
       lead = esc(state.chip) + ' <em>' + shown.length + '</em>장';
@@ -1356,6 +1457,21 @@
         + '<span class="cdot" aria-hidden="true"></span>' + esc(c) + '</button>';
     }).join('') + '<button type="button" class="cchip new" data-col="__new">+ 새로</button>';
   }
+  function renderSubPick(){
+    var box = $('#subPick');
+    if(!box) return;
+    var col = state.formCol || DEFAULT_COLS[0];
+    var names = subNames(col);
+    if(state.formSub && names.indexOf(state.formSub) === -1) state.formSub = '';
+    var html = '<button type="button" class="cchip plain' + (state.formSub ? '' : ' on') + '" data-subpick="__none">소분류 없음</button>';
+    names.forEach(function(n){
+      var color = colColor(col);
+      html += '<button type="button" class="cchip' + (state.formSub === n ? ' on':'') + '" data-subpick="' + esc(n) + '"'
+        + ' style="--c:' + color + ';--ct:' + tint(color,.13) + '">' + esc(n) + '</button>';
+    });
+    html += '<button type="button" class="cchip new" data-subpick="__new">+ 새 소분류</button>';
+    box.innerHTML = html;
+  }
   function parseTags(v){
     return String(v||'').split(/[,\n#]+/).map(function(t){ return t.trim(); }).filter(Boolean).slice(0,20);
   }
@@ -1386,6 +1502,7 @@
   function resetForm(){
     state.editing = null;
     state.formCol = DEFAULT_COLS[0];
+    state.formSub = '';
     $('#formHead').textContent = '새 카드 꽂기';
     $('#formSubmit').textContent = '저장';
     $('#fUrl').value = '';
@@ -1398,7 +1515,10 @@
     $('#urlHint').className = 'fhint';
     $('#formNewCol').hidden = true;
     $('#formNewColName').value = '';
+    $('#formNewSub').hidden = true;
+    $('#formNewSubName').value = '';
     renderColPick();
+    renderSubPick();
     renderTagPreview();
   }
   function openForm(item){
@@ -1406,6 +1526,7 @@
     if(item){
       state.editing = item.id;
       state.formCol = item.collection;
+      state.formSub = item.subcollection || '';
       $('#formHead').textContent = '카드 고쳐 쓰기';
       $('#formSubmit').textContent = '수정 저장';
       $('#fUrl').value = item.url;
@@ -1414,6 +1535,7 @@
       $('#fMemo').value = item.memo || '';
       $('#fAuthor').value = item.author ? '@' + item.author : '';
       renderColPick();
+      renderSubPick();
       renderTagPreview();
       updateUrlHint();
     }
@@ -1440,14 +1562,17 @@
     var memo = $('#fMemo').value.trim();
     var author = $('#fAuthor').value.trim().replace(/^@+/,'');
     var col = state.formCol || DEFAULT_COLS[0];
+    var sub = state.formSub || '';
+    if(sub && subNames(col).indexOf(sub) === -1) sub = '';
     addCollection(col);
+    if(sub) addSubcollection(col, sub);
 
     var now = new Date().toISOString();
     var saved, doneMsg;
     if(state.editing){
       var existing = readItems().filter(function(i){ return i.id === state.editing; })[0];
-      saved = existing || { id: state.editing, created: now, fav: false, tags: [], memo: '', author: '' };
-      saved.url = url; saved.title = title; saved.collection = col; saved.tags = tags;
+      saved = existing || { id: state.editing, created: now, fav: false, tags: [], memo: '', author: '', subcollection: '' };
+      saved.url = url; saved.title = title; saved.collection = col; saved.subcollection = sub; saved.tags = tags;
       saved.memo = memo; saved.author = author;
       doneMsg = '카드를 고쳤어요';
     }else{
@@ -1459,7 +1584,7 @@
         return;
       }
       saved = {
-        id: uid(), url: url, title: title, collection: col, tags: tags,
+        id: uid(), url: url, title: title, collection: col, subcollection: sub, tags: tags,
         memo: memo, author: author, fav: false, created: now, updated: now
       };
       doneMsg = '카드를 꽂았어요';
@@ -1597,6 +1722,15 @@
   }
 
   function importBackup(data){
+    /* 새 버전 백업의 소분류 목록도 함께 등록 (구버전 백업엔 없음) */
+    if(Array.isArray(data.subcollections)){
+      data.subcollections.forEach(function(s){
+        if(!s || typeof s !== 'object') return;
+        var p = String(s.parent || s.collection || '').trim();
+        var n = String(s.name || '').trim();
+        if(p && n) addSubcollection(p, n);
+      });
+    }
     var items = readItems();
     var have = {};
     items.forEach(function(i){ have[keyFor(i.url)] = true; });
@@ -1613,6 +1747,7 @@
         url: url,
         title: raw.title || '',
         collection: raw.collection || '영감·기타',
+        subcollection: raw.subcollection || '',
         tags: raw.tags || [],
         memo: raw.memo || '',
         author: raw.author || '',
@@ -1620,6 +1755,7 @@
         created: new Date(now - added*1000).toISOString()
       });
       addCollection(it.collection);
+      if(it.subcollection) addSubcollection(it.collection, it.subcollection);
       state.items.push(it);
       batch.push(itemToRow(it));
       added++;
@@ -1664,9 +1800,10 @@
     if(!items.length){ toast('백업할 카드가 없어요'); return; }
     var payload = {
       app: 'insta-collection-bookmark',
-      version: 1,
+      version: 2,
       exportedAt: new Date().toISOString(),
       collections: allCollections(),
+      subcollections: state.subs.map(function(s){ return { parent: s.parent, name: s.name }; }),
       items: items
     };
     try{
@@ -1743,10 +1880,53 @@
       return;
     }
     state.chip = v;
+    state.sub = '';
     ssSet(K_CHIP, v);
+    ssSet(K_SUB, '');
     render();
     window.scrollTo({top:0, behavior:'smooth'});
   });
+
+  $('#subchips').addEventListener('click', function(ev){
+    var b = ev.target.closest('[data-sub]');
+    if(!b) return;
+    var v = b.getAttribute('data-sub');
+    if(v === '__add'){
+      var bar = $('#newSubBar');
+      bar.hidden = !bar.hidden;
+      if(!bar.hidden){ $('#newSubInput').focus(); }
+      return;
+    }
+    state.sub = v;
+    ssSet(K_SUB, v);
+    render();
+    window.scrollTo({top:0, behavior:'smooth'});
+  });
+  $('#subchips').addEventListener('scroll', updateChipFade, {passive:true});
+
+  $('#newSubOk').addEventListener('click', createSubFromBar);
+  $('#newSubInput').addEventListener('keydown', function(ev){
+    if(ev.key === 'Enter'){ ev.preventDefault(); createSubFromBar(); }
+  });
+  $('#newSubCancel').addEventListener('click', function(){
+    $('#newSubBar').hidden = true;
+    $('#newSubInput').value = '';
+  });
+  function createSubFromBar(){
+    var col = state.chip;
+    if(!col || col === 'all' || col === 'fav') return;
+    var name = $('#newSubInput').value.trim();
+    if(!name){ $('#newSubInput').focus(); return; }
+    var made = addSubcollection(col, name);
+    $('#newSubBar').hidden = true;
+    $('#newSubInput').value = '';
+    if(made){
+      state.sub = made;
+      ssSet(K_SUB, made);
+      render();
+      toast('‘' + col + ' › ' + made + '’ 소분류를 만들었어요');
+    }
+  }
 
   $('#newColOk').addEventListener('click', createCollectionFromBar);
   $('#chips').addEventListener('scroll', updateChipFade, {passive:true});
@@ -1766,9 +1946,11 @@
     $('#newColInput').value = '';
     if(made){
       state.chip = made;
+      state.sub = '';
       ssSet(K_CHIP, made);
+      ssSet(K_SUB, '');
       render();
-      toast('‘' + made + '’ 컬렉션을 만들었어요');
+      toast('‘' + made + '’ 대분류를 만들었어요');
     }
   }
 
@@ -1843,8 +2025,10 @@
   function resetFilters(){
     state.q = '';
     state.chip = 'all';
+    state.sub = '';
     state.pf = 'all';
     ssSet(K_CHIP, 'all');
+    ssSet(K_SUB, '');
     ssSet(K_PF, 'all');
     $('#q').value = '';
     $('#qclear').classList.remove('show');
@@ -1881,8 +2065,10 @@
       $('#formNewColName').focus();
       return;
     }
+    if(state.formCol !== v) state.formSub = '';
     state.formCol = v;
     renderColPick();
+    renderSubPick();
   });
   $('#formNewColOk').addEventListener('click', function(){
     var name = $('#formNewColName').value.trim();
@@ -1890,14 +2076,45 @@
     var made = addCollection(name);
     if(made){
       state.formCol = made;
+      state.formSub = '';
       $('#formNewCol').hidden = true;
       $('#formNewColName').value = '';
       renderColPick();
-      toast('‘' + made + '’ 컬렉션을 만들었어요');
+      renderSubPick();
+      toast('‘' + made + '’ 대분류를 만들었어요');
     }
   });
   $('#formNewColName').addEventListener('keydown', function(ev){
     if(ev.key === 'Enter'){ ev.preventDefault(); $('#formNewColOk').click(); }
+  });
+
+  $('#subPick').addEventListener('click', function(ev){
+    var b = ev.target.closest('[data-subpick]');
+    if(!b) return;
+    var v = b.getAttribute('data-subpick');
+    if(v === '__new'){
+      $('#formNewSub').hidden = false;
+      $('#formNewSubName').focus();
+      return;
+    }
+    state.formSub = (v === '__none') ? '' : v;
+    renderSubPick();
+  });
+  $('#formNewSubOk').addEventListener('click', function(){
+    var name = $('#formNewSubName').value.trim();
+    var col = state.formCol || DEFAULT_COLS[0];
+    if(!name){ $('#formNewSubName').focus(); return; }
+    var made = addSubcollection(col, name);
+    if(made){
+      state.formSub = made;
+      $('#formNewSub').hidden = true;
+      $('#formNewSubName').value = '';
+      renderSubPick();
+      toast('‘' + made + '’ 소분류를 만들었어요');
+    }
+  });
+  $('#formNewSubName').addEventListener('keydown', function(ev){
+    if(ev.key === 'Enter'){ ev.preventDefault(); $('#formNewSubOk').click(); }
   });
 
   $('#fileInput').addEventListener('change', function(){
@@ -1910,7 +2127,7 @@
   /* theme change re-render for collection colours */
   try{
     var mq = window.matchMedia('(prefers-color-scheme: dark)');
-    var onChange = function(){ render(); if(state.sheetOpen === 'form') renderColPick(); };
+    var onChange = function(){ render(); if(state.sheetOpen === 'form'){ renderColPick(); renderSubPick(); } };
     if(mq.addEventListener) mq.addEventListener('change', onChange);
     else if(mq.addListener) mq.addListener(onChange);
   }catch(e){}
