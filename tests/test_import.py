@@ -28,6 +28,32 @@ insta_path.write_text(json.dumps(INSTA, ensure_ascii=False), encoding="utf-8")
 fails = []
 
 
+def cleanup():
+    """테스트로 Supabase에 넣은 카드·컬렉션을 지운다."""
+    import re
+    import urllib.parse
+    import urllib.request
+
+    html = (Path(__file__).parent.parent / "index.html").read_text(encoding="utf-8")
+    url = re.search(r"var SB_URL = '([^']+)'", html).group(1)
+    key = re.search(r"var SB_KEY = '([^']+)'", html).group(1)
+    hdr = {"apikey": key, "Authorization": "Bearer " + key, "Prefer": "return=minimal"}
+
+    def call(path, method):
+        req = urllib.request.Request(url + "/rest/v1/" + path, method=method, headers=hdr)
+        with urllib.request.urlopen(req, timeout=20) as r:
+            return r.status
+
+    ids = []
+    q = "bookmarks?select=id,url&url=like.*NEWCARD*"
+    with urllib.request.urlopen(urllib.request.Request(url + "/rest/v1/" + q, headers=hdr), timeout=20) as r:
+        ids = [row["id"] for row in json.load(r)]
+    for i in ids:
+        call("bookmarks?id=eq." + urllib.parse.quote(i), "DELETE")
+    call("collections?name=eq." + urllib.parse.quote("가져온컬렉션"), "DELETE")
+    print(f"  cleanup: removed {len(ids)} test card(s) + 가져온컬렉션")
+
+
 def check(ok, label, detail=""):
     print(("  ok   " if ok else "  FAIL ") + label + (" | " + str(detail) if detail else ""))
     if not ok:
@@ -82,6 +108,8 @@ def main():
         check(page.locator(".card").count() == base_n + 2, "no duplicate cards", page.locator(".card").count())
         check(not errors, "no console errors", errors[:3])
         b.close()
+
+    cleanup()
 
     print("RESULT:", "PASS" if not fails else "FAIL")
     return 0 if not fails else 1

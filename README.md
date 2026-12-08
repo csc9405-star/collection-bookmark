@@ -1,21 +1,47 @@
-# 컬렉션 북마크 (PWA)
+# 컬렉션 북마크 (PWA + Supabase)
 
 인스타그램·스레드·카카오·네이버에서 본 링크를 모아 두는 개인 북마크 앱입니다.
 아이폰 사파리에서 열고 **공유 → 홈 화면에 추가**를 누르면 앱처럼(전체 화면) 쓸 수 있습니다.
 
 - 주소: https://csc9405-star.github.io/collection-bookmark/
-- 저장 위치: 이 기기 브라우저의 `localStorage` (기기마다 따로 저장됩니다)
+- 저장 위치: Supabase Postgres(`collection-bookmark` 프로젝트, 서울 `ap-northeast-2`) — 폰·컴퓨터 어디서 열어도 같은 카드가 보입니다
+- 앱으로 돌아오거나(visibilitychange) 헤더의 `↻` 버튼을 누르면 DB에서 최신 카드를 다시 불러옵니다
+- 카드 추가·수정·삭제·즐겨찾기·컬렉션 추가·JSON 가져오기는 즉시 Supabase에도 반영됩니다(실패 시 토스트)
 - 백업: 앱 오른쪽 위 내려받기 버튼 또는 화면 아래 `JSON으로 백업하기`
+
+## Supabase
+
+| 항목 | 값 |
+| --- | --- |
+| 프로젝트 | `collection-bookmark` (org `chan-money`) |
+| project ref | `yzyymojordiququfmcun` |
+| URL | `https://yzyymojordiququfmcun.supabase.co` |
+| 리전 | Northeast Asia (Seoul) `ap-northeast-2` |
+
+- 테이블: `bookmarks`(`id`, `url`, `title`, `collection`, `tags` jsonb, `memo`, `author`, `fav`, `created`, `updated`), `collections`(`name`, `created`)
+- 두 테이블 모두 **RLS 활성화** + `anon`·`authenticated` 정책(select/insert/update/delete)
+- 앱은 REST(`/rest/v1/...`)를 `fetch`로 직접 호출합니다. `index.html`에는 **public `anon` key만** 들어 있습니다.
+- 스키마·정책·초기 데이터 SQL: 저장소 바깥 `work/supabase-collection-bookmark-schema.sql`
+- DB 비밀번호·키 모음: 저장소 바깥 `work/.supabase-collection-bookmark.json` (커밋 금지, `service_role` 키는 보관하지 않음)
 
 ## 파일
 
 | 파일 | 설명 |
 | --- | --- |
-| `index.html` | 앱 본체 (단일 페이지, 외부 요청 없음) |
+| `index.html` | 앱 본체 (단일 페이지, Supabase REST 연동) |
 | `manifest.webmanifest` | PWA 매니페스트 (이름·아이콘·standalone) |
 | `icon-192.png`, `icon-512.png`, `icon-maskable-512.png`, `apple-touch-icon.png` | 아이콘 |
 | `make_icons.py` | 아이콘 생성 스크립트 (Pillow) |
-| `tests/test_pwa.py` | Playwright 동작·레이아웃 검증 |
+| `tests/test_supabase.py` | Playwright 검증 — DB 로드·추가/수정/삭제/즐겨찾기 영속성, 360·390·1024px 오버플로·콘솔 에러 |
+| `tests/test_import.py` | 인스타 JSON 가져오기·백업 왕복 검증 (끝나면 테스트 데이터 자동 삭제) |
+
+테스트 실행 (로컬 서버 기준):
+
+```bash
+python3 -m http.server 8777 &
+LD_LIBRARY_PATH=$PWD/.libs/usr/lib/x86_64-linux-gnu python3 tests/test_supabase.py http://127.0.0.1:8777/
+LD_LIBRARY_PATH=$PWD/.libs/usr/lib/x86_64-linux-gnu python3 tests/test_import.py http://127.0.0.1:8777/
+```
 
 ## 기능
 

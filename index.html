@@ -115,6 +115,8 @@
   }
   .iconbtn:active{background:var(--paper-2)}
   .iconbtn svg{width:17px;height:17px}
+  .iconbtn.loading svg{animation:spin .9s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
 
   /* search */
   .search{position:relative;margin:10px 0 0}
@@ -521,6 +523,9 @@
           <h1>컬렉션 북마크</h1>
           <div class="sub"><b id="cntMain">카드 0장</b><span aria-hidden="true">·</span><span id="cntSub">즐겨찾기 0</span></div>
         </div>
+        <button class="iconbtn" id="refresh" aria-label="Supabase에서 새로고침" title="새로고침">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 12a8.5 8.5 0 1 1-2.5-6"/><path d="M20.5 4.5V10h-5.5"/></svg>
+        </button>
         <button class="iconbtn" id="openImport" aria-label="인스타·백업 JSON 가져오기">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5v11"/><path d="M7.5 10.5 12 15l4.5-4.5"/><path d="M4.5 16.5v2a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-2"/></svg>
         </button>
@@ -558,8 +563,8 @@
     <div id="emptyBox"></div>
 
     <section class="note">
-      <h4>이 폰 브라우저에만 저장돼요</h4>
-      <p>카드는 이 기기의 저장소에 남습니다. 폰을 바꾸거나 사파리 기록을 지우기 전에 JSON으로 백업해 두세요. 백업 파일은 그대로 다시 불러올 수 있어요.</p>
+      <h4>Supabase와 실시간 연동돼요</h4>
+      <p>카드는 Supabase에 저장돼서, 채팅으로 보낸 링크도 여기 바로 떠요. 앱으로 돌아오면 최신 상태를 다시 불러오고, 다른 기기에서 열어도 같은 카드가 보여요. 백업 파일은 그대로 다시 불러올 수 있어요.</p>
       <button type="button" class="plink" data-act="backup-top">
         JSON으로 백업하기
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11"/><path d="M7.5 10.5 12 15l4.5-4.5"/><path d="M4.5 16.5v2a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-2"/></svg>
@@ -689,9 +694,6 @@
   var PALETTE_LIGHT = ['#B85272','#3D8A7A','#5B6FBF','#A45EA8','#B98432','#4F8A46','#B0553E','#6E7A8C'];
   var PALETTE_DARK  = ['#E88AA5','#7CC6B2','#A9B8EE','#C9A0E0','#E0B96E','#9CCB88','#E39A85','#A9B4C4'];
 
-  var K_ITEM = 'ig.item.';
-  var K_COL  = 'ig.col.';
-  var K_SEED = 'ig.seeded';
   var K_CHIP = 'ig.ui.chip';
   var K_PF   = 'ig.ui.pf';
 
@@ -708,78 +710,6 @@
   /* share/tracking params dropped from kakao·naver·web links; anything else is kept */
   var TRACK_PARAM = /^(utm_.+|igsh|igshid|xmt|img_index|ig_mid|slof|fbclid|gclid|dclid|msclkid|yclid|twclid|ttclid|nclid|spm|scm|trk|trkinfo|wt_mc|s_kwcid|cvid|mkt_tok|_hsenc|_hsmi|ref_src|ref_url|share_source|share_id|si|feature|is_from_rle|smid|utparam|napm|nl_query|nl-query|fromrss|trackingcode|redirect|redirect_log|_gl)$/i;
 
-  var SEEDS = [
-    {
-      id:'seed-nogeum',
-      url:'https://www.instagram.com/reel/DftrkRpoCUr/',
-      title:'녹음 (쌍촌동 심야 북카페)',
-      collection:'맛집·카페',
-      tags:['광주카페','쌍촌동','북카페','심야카페'],
-      memo:'주택 개조 심야 북카페 · 고양이·위스키·독서 · 23시 라스트오더',
-      author:'', fav:false,
-      created:'2026-11-18T18:25:42+09:00',
-      updated:'2026-11-18T18:25:42+09:00'
-    },
-    {
-      id:'seed-jangsu',
-      url:'https://www.instagram.com/reel/DaIPedOhyi6/',
-      title:'장수장어숯불구이 (풍암동)',
-      collection:'맛집·카페',
-      tags:['광주맛집','풍암동','장어'],
-      memo:'소금구이·양념구이 29,000원, 장어탕 10,000원 · 브레이크타임 15~17시',
-      author:'', fav:false,
-      created:'2026-11-18T18:27:06+09:00',
-      updated:'2026-11-18T18:27:06+09:00'
-    },
-    {
-      id:'dgp8utttmo0',
-      url:'https://www.instagram.com/reel/Dgp8UtttMO0/',
-      title:'케틀벨 1개 전신 9가지 루틴',
-      collection:'운동',
-      tags:['케틀벨','홈트','전신운동','루틴'],
-      memo:'1.원암로우 3×15 / 2.고릴라로우 3×20 / 3.클린&스쿼트 3×30 / 4.데드리프트 하이풀 3×20 / 5.헤일로 3×20 / 6.스윙 3×25 / 7.사이드런지 3×15 / 8.클린투프레스 3×10 / 9.어라운드더월드 킥백+런지 3×20',
-      author:'clemenswmr', fav:false,
-      created:'2026-12-09T02:03:30+09:00',
-      updated:'2026-12-09T02:06:30+09:00'
-    },
-    {
-      id:'dgrqjnwb8uz',
-      url:'https://www.instagram.com/reel/DgrQJnWB8uZ/',
-      title:'편백힐 치유의 숲 캠핑장 (전남 장성)',
-      collection:'캠핑·여행',
-      tags:['장성캠핑장','전남캠핑장','편백숲캠핑','캠핑'],
-      memo:'전남 장성 편백나무 숲속 캠핑 · 사이트 A-23 · 이용 금액 55,000원',
-      author:'__haegi', fav:false,
-      created:'2026-12-09T02:20:00+09:00',
-      updated:'2026-12-09T02:20:00+09:00'
-    },
-    {
-      id:'dgpyv1vtgap',
-      url:'https://www.instagram.com/reel/DgpyV1vTgaP/',
-      title:'초보 식집사 쿠팡 기본템 · 꿀템 추천',
-      collection:'쇼핑·아이템',
-      tags:['식집사','식물','쿠팡','기본템'],
-      memo:'필립스 식물등(002), 가습기(049), 집게자바라(006), 서큘레이터(051), 토양습도계(047), 저면관수 트레이(001), 엽면시비 스프레이(019), 온습도계(050)',
-      author:'laver_jae', fav:false,
-      created:'2026-12-09T02:21:30+09:00',
-      updated:'2026-12-09T02:21:30+09:00'
-    },
-    {
-      id:'dgptt7vii5o',
-      url:'https://www.instagram.com/reel/DgpTt7Vii5o/',
-      title:'생이끼 코케다마 만들기 (이끼볼)',
-      collection:'영감·기타',
-      tags:['코케다마','이끼','식물','원예'],
-      memo:'수태 대신 생이끼 + 흙공은 망으로 단단하게 묶기 · 화분 없이 이끼 공 하나로 키우기 (@grow_hortilab)',
-      author:'grow_hortilab', fav:false,
-      created:'2026-12-09T02:56:00+09:00',
-      updated:'2026-12-09T02:56:00+09:00'
-    }
-  ];
-
-  /* collections that only exist because the seed cards use them */
-  var SEED_COLS = ['운동','캠핑·여행'];
-
   /* ---------------- tiny utilities ---------------- */
   var $ = function(s, r){ return (r||document).querySelector(s); };
   var $$ = function(s, r){ return Array.prototype.slice.call((r||document).querySelectorAll(s)); };
@@ -789,9 +719,6 @@
       return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
     });
   }
-  function lsGet(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
-  function lsSet(k,v){ try{ localStorage.setItem(k,v); return true; }catch(e){ return false; } }
-  function lsDel(k){ try{ localStorage.removeItem(k); }catch(e){} }
   function ssGet(k){ try{ return sessionStorage.getItem(k); }catch(e){ return null; } }
   function ssSet(k,v){ try{ sessionStorage.setItem(k,v); }catch(e){} }
 
@@ -814,33 +741,32 @@
     return pal[h % pal.length];
   }
 
-  /* ---------------- storage ---------------- */
-  function allKeys(){
-    var out = [];
-    try{
-      for(var i=0;i<localStorage.length;i++) out.push(localStorage.key(i));
-    }catch(e){}
-    return out;
+  /* ---------------- supabase ---------------- */
+  /* public anon key only — row level security policies on the tables gate access */
+  var SB_URL = 'https://yzyymojordiququfmcun.supabase.co';
+  var SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inl6eXltb2pvcmRpcXVxdWZtY3VuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY3NDIzNjUsImV4cCI6MjExMjMxODM2NX0.XUUkLOMqhI3V-_CM30RnxwBx3vfe9MkhyTtMjznpF4w';
+
+  function sbHeaders(extra){
+    var h = { 'apikey': SB_KEY, 'Authorization': 'Bearer ' + SB_KEY, 'Content-Type': 'application/json' };
+    if(extra) for(var k in extra) h[k] = extra[k];
+    return h;
   }
-  function readItems(){
-    var items = [];
-    allKeys().forEach(function(k){
-      if(k.indexOf(K_ITEM) !== 0) return;
-      var raw = lsGet(k);
-      if(!raw) return;
-      try{
-        var o = JSON.parse(raw);
-        if(!o || typeof o !== 'object' || !o.url) return;
-        items.push(normalize(o, k.slice(K_ITEM.length)));
-      }catch(e){}
+  function sbGet(path){
+    return fetch(SB_URL + '/rest/v1/' + path, { headers: sbHeaders(), cache: 'no-store' }).then(function(r){
+      if(!r.ok) throw new Error('GET ' + path + ' -> ' + r.status);
+      return r.json();
     });
-    items.sort(function(a,b){
-      var ta = Date.parse(a.created) || 0, tb = Date.parse(b.created) || 0;
-      if(tb !== ta) return tb - ta;
-      return String(a.id) < String(b.id) ? -1 : 1;
-    });
-    return items;
   }
+  function sbSend(method, path, body, prefer){
+    var opt = { method: method, headers: sbHeaders(prefer ? { 'Prefer': prefer } : null) };
+    if(body != null) opt.body = JSON.stringify(body);
+    return fetch(SB_URL + '/rest/v1/' + path, opt).then(function(r){
+      if(!r.ok) throw new Error(method + ' ' + path + ' -> ' + r.status);
+      return r;
+    });
+  }
+  function encQ(v){ return encodeURIComponent(String(v)); }
+
   function normalize(o, fallbackId){
     var tags = o.tags;
     if(typeof tags === 'string'){
@@ -861,41 +787,94 @@
       updated: o.updated || created
     };
   }
-  function saveItem(it){
-    it.updated = new Date().toISOString();
-    return lsSet(K_ITEM + it.id, JSON.stringify(it));
+  function rowToItem(r){
+    return normalize({
+      id: r.id, url: r.url, title: r.title, collection: r.collection,
+      tags: r.tags, memo: r.memo, author: r.author, fav: r.fav,
+      created: r.created, updated: r.updated
+    }, r.id);
+  }
+  function itemToRow(it){
+    return {
+      id: it.id, url: it.url, title: it.title, collection: it.collection,
+      tags: (it.tags || []).slice(0, 20), memo: it.memo || '', author: it.author || '',
+      fav: !!it.fav, created: it.created, updated: it.updated || new Date().toISOString()
+    };
   }
 
-  function userCollections(){
-    var out = [];
-    allKeys().forEach(function(k){
-      if(k.indexOf(K_COL) !== 0) return;
-      var v = lsGet(k);
-      if(v && DEFAULT_COLS.indexOf(v) === -1 && out.indexOf(v) === -1) out.push(v);
+  /* pull every card + collection from Supabase and repaint */
+  function loadAll(silent){
+    if(!silent && !state.items.length) state.loading = true;
+    setRefresh(true);
+    return Promise.all([
+      sbGet('bookmarks?select=*&order=created.desc'),
+      sbGet('collections?select=*')
+    ]).then(function(res){
+      state.items = res[0].map(rowToItem);
+      state.cols = res[1].map(function(c){ return String(c.name); })
+        .filter(function(n){ return DEFAULT_COLS.indexOf(n) === -1; })
+        .sort(function(a,b){ return a.localeCompare(b, 'ko'); });
+      state.loading = false;
+      state.loadFailed = false;
+      setRefresh(false);
+      render();
+      return true;
+    }).catch(function(){
+      state.loading = false;
+      state.loadFailed = true;
+      setRefresh(false);
+      render();
+      toast('Supabase에서 최신 카드를 못 불러왔어요');
+      return false;
     });
-    out.sort(function(a,b){ return a.localeCompare(b, 'ko'); });
-    return out;
   }
-  function allCollections(){ return DEFAULT_COLS.concat(userCollections()); }
+  function setRefresh(on){
+    var b = $('#refresh');
+    if(b) b.classList.toggle('loading', !!on);
+  }
+
+  function readItems(){ return state.items.slice(); }
+  function userCollections(){ return state.cols.slice(); }
+  function allCollections(){ return DEFAULT_COLS.concat(state.cols); }
   function addCollection(name){
     name = String(name||'').trim().replace(/\s+/g,' ').slice(0,20);
     if(!name) return null;
     if(allCollections().indexOf(name) !== -1) return name;
-    lsSet(K_COL + encodeURIComponent(name), name);
+    state.cols.push(name);
+    state.cols.sort(function(a,b){ return a.localeCompare(b, 'ko'); });
+    sbSend('POST', 'collections?on_conflict=name', { name: name }, 'return=minimal,resolution=merge-duplicates')
+      .catch(function(){ toast('컬렉션을 서버에 저장하지 못했어요'); });
     return name;
   }
 
-  /* ---------------- seed once ---------------- */
-  function seedOnce(){
-    if(lsGet(K_SEED) === '1') return false;
-    var wrote = 0;
-    SEEDS.forEach(function(s){
-      var k = K_ITEM + s.id;
-      if(lsGet(k) === null){ if(lsSet(k, JSON.stringify(s))) wrote++; }
+  function sortItems(){
+    state.items.sort(function(a,b){
+      var ta = Date.parse(a.created) || 0, tb = Date.parse(b.created) || 0;
+      if(tb !== ta) return tb - ta;
+      return String(a.id) < String(b.id) ? -1 : 1;
     });
-    SEED_COLS.forEach(function(c){ addCollection(c); });
-    lsSet(K_SEED, '1');
-    return wrote > 0;
+  }
+  /* write one card: local list first (instant), Supabase right after */
+  function saveItem(it){
+    it.updated = new Date().toISOString();
+    var list = state.items, found = false;
+    for(var i=0;i<list.length;i++){
+      if(list[i].id === it.id){ list[i] = it; found = true; break; }
+    }
+    if(!found) list.push(it);
+    sortItems();
+    return sbSend('POST', 'bookmarks?on_conflict=id', itemToRow(it), 'return=minimal,resolution=merge-duplicates');
+  }
+  function patchItem(id, fields){
+    fields.updated = new Date().toISOString();
+    return sbSend('PATCH', 'bookmarks?id=eq.' + encQ(id), fields, 'return=minimal');
+  }
+  function deleteItem(id){
+    return sbSend('DELETE', 'bookmarks?id=eq.' + encQ(id), null, 'return=minimal');
+  }
+  function pushMany(rows){
+    if(!rows.length) return Promise.resolve();
+    return sbSend('POST', 'bookmarks?on_conflict=id', rows, 'return=minimal,resolution=merge-duplicates');
   }
 
   /* ---------------- url helpers ---------------- */
@@ -1059,7 +1038,11 @@
     editing: null,
     formCol: DEFAULT_COLS[0],
     pendingDel: null,
-    sheetOpen: null
+    sheetOpen: null,
+    items: [],      /* what Supabase last gave us */
+    cols: [],       /* extra collections, DEFAULT_COLS excluded */
+    loading: true,
+    loadFailed: false
   };
 
   /* ---------------- render: chips ---------------- */
@@ -1218,6 +1201,19 @@
     var shown = filtered(items);
     var grid = $('#grid');
     var empty = $('#emptyBox');
+
+    if(state.loading && !items.length){
+      grid.innerHTML = '';
+      empty.innerHTML = '<div class="empty">' + emptyArt()
+        + '<h3>카드를 불러오는 중이에요</h3>'
+        + '<p>Supabase에 저장된 북마크를 가져오고 있어요.</p></div>';
+      $('#cntMain').textContent = '불러오는 중…';
+      $('#cntSub').textContent = 'Supabase';
+      $('#listLead').textContent = '연결 중';
+      $('#listRight').textContent = '';
+      $('#backupSub').textContent = '지금 모은 카드를 JSON 파일로';
+      return;
+    }
 
     grid.innerHTML = shown.map(cardHTML).join('');
 
@@ -1447,13 +1443,13 @@
     addCollection(col);
 
     var now = new Date().toISOString();
+    var saved, doneMsg;
     if(state.editing){
       var existing = readItems().filter(function(i){ return i.id === state.editing; })[0];
-      var it = existing || { id: state.editing, created: now, fav: false };
-      it.url = url; it.title = title; it.collection = col; it.tags = tags;
-      it.memo = memo; it.author = author;
-      if(!saveItem(it)){ toast('저장 공간이 부족해요'); return; }
-      toast('카드를 고쳤어요');
+      saved = existing || { id: state.editing, created: now, fav: false, tags: [], memo: '', author: '' };
+      saved.url = url; saved.title = title; saved.collection = col; saved.tags = tags;
+      saved.memo = memo; saved.author = author;
+      doneMsg = '카드를 고쳤어요';
     }else{
       var key = keyFor(url);
       var dup = readItems().filter(function(i){ return keyFor(i.url) === key; })[0];
@@ -1462,16 +1458,22 @@
         toast('이미 저장한 링크예요 — ‘' + dup.title + '’');
         return;
       }
-      var item = {
+      saved = {
         id: uid(), url: url, title: title, collection: col, tags: tags,
         memo: memo, author: author, fav: false, created: now, updated: now
       };
-      if(!saveItem(item)){ toast('저장 공간이 부족해요'); return; }
-      toast('카드를 꽂았어요');
+      doneMsg = '카드를 꽂았어요';
     }
     closeSheets();
     render();
     window.scrollTo({top:0, behavior:'smooth'});
+    saveItem(saved).then(function(){
+      render();
+      toast(doneMsg);
+    }).catch(function(){
+      toast('Supabase에 저장하지 못했어요 — 연결을 확인해 주세요');
+      loadAll(true);
+    });
   }
 
   /* ---------------- import ---------------- */
@@ -1559,7 +1561,7 @@
     var have = {};
     items.forEach(function(i){ have[keyFor(i.url)] = true; });
 
-    var seen = {}, added = 0, dup = 0, cols = {};
+    var seen = {}, added = 0, dup = 0, cols = {}, batch = [];
     var now = Date.now();
     found.forEach(function(f, idx){
       var url = cleanUrl(f.url);
@@ -1571,7 +1573,7 @@
       if(allCollections().indexOf(col) === -1){ addCollection(col); }
       cols[col] = true;
       var title = defaultTitle(url, 'insta');
-      var item = {
+      var item = normalize({
         id: uid() + added.toString(36),
         url: url,
         title: title,
@@ -1582,20 +1584,23 @@
         fav: false,
         created: new Date(now - added*1000).toISOString(),
         updated: new Date().toISOString()
-      };
-      if(saveItem(item)) added++;
-      else dup++;
+      });
+      state.items.push(item);
+      batch.push(itemToRow(item));
+      added++;
     });
+    sortItems();
+    var flush = pushMany(batch).catch(function(){ toast('가져온 카드를 Supabase에 저장하지 못했어요'); });
 
     // fix order so the first entry in the file shows first (newest)
-    return { ok:true, added: added, dup: dup, cols: Object.keys(cols) };
+    return { ok:true, added: added, dup: dup, cols: Object.keys(cols), flush: flush };
   }
 
   function importBackup(data){
     var items = readItems();
     var have = {};
     items.forEach(function(i){ have[keyFor(i.url)] = true; });
-    var added = 0, dup = 0;
+    var added = 0, dup = 0, batch = [];
     var now = Date.now();
     data.items.forEach(function(raw, idx){
       if(!raw || !raw.url) return;
@@ -1615,9 +1620,13 @@
         created: new Date(now - added*1000).toISOString()
       });
       addCollection(it.collection);
-      if(saveItem(it)) added++;
+      state.items.push(it);
+      batch.push(itemToRow(it));
+      added++;
     });
-    return { ok:true, added: added, dup: dup, cols: [], backup:true };
+    sortItems();
+    var flush = pushMany(batch).catch(function(){ toast('백업 카드를 Supabase에 저장하지 못했어요'); });
+    return { ok:true, added: added, dup: dup, cols: [], backup:true, flush: flush };
   }
 
   function handleFile(file){
@@ -1643,6 +1652,8 @@
       ssSet(K_PF, 'all');
       render();
       toast(r.added + '장을 가져왔어요');
+      /* Supabase write finishes first, then reconcile with the server */
+      Promise.resolve(r.flush).then(function(){ loadAll(true); });
     };
     reader.onerror = function(){ res.innerHTML = '<span class="bad">파일을 읽지 못했어요.</span>'; };
     reader.readAsText(file);
@@ -1696,10 +1707,14 @@
     }
   }
   function doDelete(id){
-    lsDel(K_ITEM + id);
+    state.items = state.items.filter(function(i){ return i.id !== id; });
     state.pendingDel = null;
     render();
     toast('카드를 버렸어요');
+    deleteItem(id).catch(function(){
+      toast('삭제를 Supabase에 반영하지 못했어요');
+      loadAll(true);
+    });
   }
 
   /* ---------------- events ---------------- */
@@ -1779,12 +1794,19 @@
         var items = readItems();
         var it = items.filter(function(x){ return x.id === id; })[0];
         if(!it) return;
-        it.fav = !it.fav;
-        saveItem(it);
+        var next = !it.fav;
+        it.fav = next;
         var keepY = window.scrollY;
         render();
         window.scrollTo(0, keepY);
-        toast(it.fav ? '즐겨찾기에 담았어요' : '즐겨찾기에서 뺐어요');
+        toast(next ? '즐겨찾기에 담았어요' : '즐겨찾기에서 뺐어요');
+        patchItem(id, { fav: next }).catch(function(){
+          it.fav = !next;
+          var y2 = window.scrollY;
+          render();
+          window.scrollTo(0, y2);
+          toast('즐겨찾기를 Supabase에 저장하지 못했어요');
+        });
       }else if(act === 'edit'){
         var items2 = readItems();
         var it2 = items2.filter(function(x){ return x.id === id; })[0];
@@ -1894,11 +1916,15 @@
   }catch(e){}
 
   /* ---------------- boot ---------------- */
-  var seeded = seedOnce();
   $('#qclear').classList.toggle('show', false);
+  state.loading = true;
   render();
-  if(seeded && !state.q && state.chip === 'all'){ /* first screen already filled */ }
-  $('#backupSub').textContent = '지금 모은 카드 ' + readItems().length + '장을 JSON 파일로';
+  loadAll();
+
+  $('#refresh').addEventListener('click', function(){ loadAll(true); });
+  document.addEventListener('visibilitychange', function(){
+    if(document.visibilityState === 'visible') loadAll(true);
+  });
 })();
 </script>
 </body>
