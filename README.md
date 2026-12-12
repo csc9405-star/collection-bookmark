@@ -36,6 +36,7 @@
 | `tests/test_supabase.py` | Playwright 검증 — DB 로드·추가/수정/삭제/즐겨찾기 영속성, 360·390·1024px 오버플로·콘솔 에러 |
 | `tests/test_subcollection.py` | Playwright 검증 — 대분류›소분류 뱃지·2단 칩·소분류 검색·새 소분류 저장·백업 JSON·오버플로·콘솔 에러 |
 | `tests/test_subcollection_extra.py` | 새 소분류 UI 생성→DB 저장→새로고침 유지, 구버전(v1) 백업 복원 호환 (끝나면 임시 소분류 자동 삭제) |
+| `tests/test_chipwrap.py` | Playwright 검증 — 분류 칩 세로(wrap) 배치·가로 스크롤 없음·필터 동작·스크롤 시 한 줄 접힘 (읽기 전용) |
 | `tests/test_import.py` | 인스타 JSON 가져오기·백업 왕복 검증 (끝나면 테스트 데이터 자동 삭제) |
 
 테스트 실행 (로컬 서버 기준):
@@ -46,12 +47,14 @@ LD_LIBRARY_PATH=$PWD/.libs/usr/lib/x86_64-linux-gnu python3 tests/test_supabase.
 LD_LIBRARY_PATH=$PWD/.libs/usr/lib/x86_64-linux-gnu python3 tests/test_subcollection.py http://127.0.0.1:8777/
 LD_LIBRARY_PATH=$PWD/.libs/usr/lib/x86_64-linux-gnu python3 tests/test_subcollection_extra.py http://127.0.0.1:8777/
 LD_LIBRARY_PATH=$PWD/.libs/usr/lib/x86_64-linux-gnu python3 tests/test_import.py http://127.0.0.1:8777/
+LD_LIBRARY_PATH=$PWD/.libs/usr/lib/x86_64-linux-gnu python3 tests/test_chipwrap.py http://127.0.0.1:8777/
 ```
 
 ## 기능
 
 - 제목·메모·`#태그`·대분류·소분류·URL·작성자·플랫폼 이름으로 실시간 검색
-- 대분류 칩 한 줄 + 선택한 대분류의 소분류 칩 한 줄(2단 필터), 즐겨찾기·플랫폼 필터
+- 대분류 칩은 가로 스크롤 없이 **세로로 펼쳐지는 wrap 그리드**로 한눈에 보고 고름 (소분류도 같은 방식), 즐겨찾기·플랫폼 필터
+- 목록을 스크롤하면 분류 그리드가 **한 줄 요약(`현재 분류 · 장수 · 분류 전체 보기`)** 으로 접혀 카드 자리를 넓히고, 요약줄을 누르거나 맨 위로 가면 다시 펼쳐짐
 - 카드 배지는 `대분류 › 소분류` (소분류가 없으면 대분류만)
 - 저장/수정 폼에서 소분류 선택 또는 `+ 새 소분류` 직접 입력 — 새 소분류는 `subcollections`에 함께 등록
 - 카드 전체를 누르면 원본 링크가 새 탭(외부 앱)으로 열림 — 추가한 링크도 바로 열림

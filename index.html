@@ -58,7 +58,7 @@
 
   *,*::before,*::after{box-sizing:border-box}
   [hidden]{display:none !important}
-  html{-webkit-text-size-adjust:100%}
+  html{-webkit-text-size-adjust:100%;overflow-anchor:none}
   html,body{max-width:100%}
   body{
     margin:0;background:var(--paper);color:var(--ink);
@@ -138,25 +138,16 @@
   #qclear.show{display:grid}
   #qclear svg{width:13px;height:13px}
 
-  /* chips */
-  .chipbar{position:relative;margin:10px -16px 0;padding:0 16px 11px;min-width:0}
-  .chipbar::before,.chipbar::after{
-    content:"";position:absolute;top:0;bottom:9px;width:26px;pointer-events:none;opacity:0;
-    transition:opacity .18s;z-index:2;
-  }
-  .chipbar::before{left:0;background:linear-gradient(to right,var(--paper) 20%,transparent)}
-  .chipbar::after{right:0;background:linear-gradient(to left,var(--paper) 20%,transparent)}
-  .chipbar.fade-l::before,.chipbar.fade-r::after{opacity:1}
+  /* chips — 분류는 가로 스크롤 없이 세로로 펼쳐 한눈에 (wrap 그리드) */
+  .chipbar{position:relative;margin:10px 0 0;padding:0 0 10px;min-width:0}
   .chips{
-    display:flex;gap:7px;overflow-x:auto;overflow-y:hidden;
-    scrollbar-width:none;-ms-overflow-style:none;padding-bottom:2px;
-    scroll-snap-type:x proximity;
+    display:flex;flex-wrap:wrap;align-items:center;gap:6px;
+    overflow:visible;
   }
-  .chips::-webkit-scrollbar{display:none}
   .chip{
-    flex:0 0 auto;display:inline-flex;align-items:center;gap:5px;scroll-snap-align:start;
-    height:32px;padding:0 12px;border-radius:999px;border:1px solid var(--line);
-    background:var(--card);color:var(--ink-2);font-size:13px;font-weight:500;white-space:nowrap;
+    flex:0 0 auto;display:inline-flex;align-items:center;gap:5px;
+    height:30px;padding:0 11px;border-radius:999px;border:1px solid var(--line);
+    background:var(--card);color:var(--ink-2);font-size:12.5px;font-weight:500;white-space:nowrap;
     transition:background .15s,color .15s,border-color .15s;
   }
   .chip .n{font-family:var(--mono);font-size:11px;opacity:.6;margin-left:1px}
@@ -166,10 +157,28 @@
   .chip.on .cdot{box-shadow:0 0 0 1.5px rgba(255,255,255,.35)}
   .chip.add{border-style:dashed;color:var(--ink-3);border-color:var(--line)}
   .chip:active{transform:scale(.98)}
-  .chipbar.subbar{padding-bottom:9px}
-  .chipbar.subbar .chips{border-top:1px dashed var(--line-2);padding-top:8px;gap:6px}
-  .chip.sub{height:28px;padding:0 10px;font-size:12.5px;background:transparent}
+  .chipbar.subbar{padding-bottom:8px}
+  .chipbar.subbar .chips{border-top:1px dashed var(--line-2);padding-top:8px;gap:5px}
+  .chip.sub{height:27px;padding:0 10px;font-size:12px;background:transparent}
   .chip.sub.on{background:var(--accent-soft);border-color:var(--accent);color:var(--accent-ink)}
+  /* 스크롤하면 분류 그리드는 한 줄 요약으로 접혀 카드 자리를 넓힌다 */
+  .filtersum{
+    display:flex;align-items:center;gap:7px;width:100%;height:34px;margin:9px 0 0;
+    padding:0 12px;border:1px solid var(--line);border-radius:999px;
+    background:var(--card);color:var(--ink-2);font-size:12.5px;min-width:0;text-align:left;
+  }
+  .filtersum .fdot{width:6px;height:6px;border-radius:50%;background:var(--c,var(--ink-3));flex:0 0 6px}
+  .filtersum .fstxt{color:var(--ink);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+  .filtersum .fn{font-family:var(--mono);font-size:11px;opacity:.6;flex:0 0 auto}
+  .filtersum .fmore{
+    margin-left:auto;flex:0 0 auto;display:inline-flex;align-items:center;gap:2px;
+    font-size:11.5px;color:var(--ink-3);
+  }
+  .filtersum .fmore svg{width:13px;height:13px}
+  .filtersum:active{background:var(--paper-2)}
+  #chipWrap{display:grid;grid-template-rows:1fr;transition:grid-template-rows .24s cubic-bezier(.4,0,.2,1)}
+  #chipWrap > *{min-height:0;overflow:hidden}
+  .top.folded #chipWrap{grid-template-rows:0fr}
   .newcolbar{
     display:flex;gap:7px;margin-top:8px;align-items:center;
   }
@@ -490,8 +499,9 @@
     .top-in{padding:0 24px}
     .brand h1{font-size:23px}
     .brandmark{width:34px;height:34px;flex-basis:34px}
-    .chips{flex-wrap:wrap;overflow:visible}
-    .chipbar{margin-left:0;margin-right:0;padding-left:0;padding-right:0}
+    .chips{gap:7px}
+    .chip{height:32px;padding:0 12px;font-size:13px}
+    .filtersum{display:none !important}
     .wrap{padding:20px 24px 12px}
     .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
     .fab{right:max(20px, calc((100vw - 1040px) / 2 + 24px))}
@@ -553,6 +563,16 @@
         </button>
       </div>
 
+      <button type="button" class="filtersum" id="filterSum" hidden aria-expanded="false" aria-controls="chipWrap">
+        <span class="fdot" id="filterSumDot" aria-hidden="true"></span>
+        <span class="fstxt" id="filterSumText">전체</span>
+        <span class="fn" id="filterSumN">0</span>
+        <span class="fmore">분류 전체 보기
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+        </span>
+      </button>
+
+      <div id="chipWrap"><div class="chipwrap-in">
       <div class="chipbar">
         <div class="chips" id="chips" role="tablist" aria-label="대분류 필터"></div>
         <div class="newcolbar" id="newColBar" hidden>
@@ -569,6 +589,8 @@
           <button class="miniok" id="newSubOk">추가</button>
           <button class="minicancel" id="newSubCancel">취소</button>
         </div>
+      </div>
+      </div>
       </div>
     </div>
   </header>
@@ -1126,7 +1148,7 @@
     html += '<button class="chip add" data-chip="__add" type="button" aria-label="새 대분류 추가">+ 대분류</button>';
     box.innerHTML = html;
     renderSubChips(items);
-    updateChipFade();
+    updateFilterSum(items);
   }
   /* 두 번째 줄: 선택한 대분류의 소분류 칩 */
   function renderSubChips(items){
@@ -1152,22 +1174,11 @@
     html += '<button class="chip sub add" data-sub="__add" type="button" aria-label="새 소분류 추가">+ 소분류</button>';
     box.innerHTML = html;
     bar.hidden = false;
-    updateChipFade();
   }
   function subChipHTML(value, label, n){
     var on = (state.sub || '') === value;
     return '<button class="chip sub' + (on?' on':'') + '" role="tab" aria-selected="' + on + '" data-sub="' + esc(value) + '" type="button">'
       + esc(label) + '<span class="n">' + n + '</span></button>';
-  }
-  function updateChipFade(){
-    ['#chips','#subchips'].forEach(function(sel){
-      var el = $(sel);
-      if(!el || !el.parentElement) return;
-      var bar = el.parentElement;
-      var max = el.scrollWidth - el.clientWidth;
-      bar.classList.toggle('fade-l', el.scrollLeft > 4);
-      bar.classList.toggle('fade-r', max - el.scrollLeft > 4);
-    });
   }
   function chipHTML(value, label, n, color){
     var on = state.chip === value;
@@ -1176,6 +1187,64 @@
       + (color ? '<span class="cdot" aria-hidden="true"></span>' : '')
       + esc(label) + '<span class="n">' + n + '</span></button>';
   }
+
+  /* ---------------- 분류 접기: 스크롤하면 분류 그리드가 한 줄 요약으로 ---------------- */
+  var foldHold = false;   /* 요약줄을 눌러 직접 펼친 상태 — 맨 위로 돌아가면 해제 */
+  function isNarrow(){ return window.matchMedia('(max-width:759px)').matches; }
+  function chipInputOpen(){
+    var a = document.activeElement;
+    return !!(a && a.closest && a.closest('#chipWrap'));
+  }
+  function isFolded(){
+    var top = document.querySelector('.top');
+    return !!(top && top.classList.contains('folded'));
+  }
+  function setFolded(on){
+    var top = document.querySelector('.top');
+    var sum = $('#filterSum');
+    var wrap = $('#chipWrap');
+    if(!top || !sum) return;
+    top.classList.toggle('folded', !!on);
+    sum.hidden = !on;
+    sum.setAttribute('aria-expanded', on ? 'false' : 'true');
+    if(wrap){
+      if(on) wrap.setAttribute('inert', '');
+      else wrap.removeAttribute('inert');
+    }
+  }
+  function updateFilterSum(items){
+    var sum = $('#filterSum');
+    if(!sum) return;
+    var label = '전체', color = '';
+    if(state.chip === 'fav'){ label = '⭐ 즐겨찾기'; }
+    else if(state.chip !== 'all'){
+      label = state.sub ? state.chip + ' › ' + state.sub : state.chip;
+      color = colColor(state.chip);
+    }
+    $('#filterSumText').textContent = label;
+    $('#filterSumN').textContent = filtered(items).length;
+    var dot = $('#filterSumDot');
+    if(color){ dot.hidden = false; dot.style.setProperty('--c', color); }
+    else dot.hidden = true;
+  }
+  function syncFold(){
+    if(document.body.classList.contains('locked')) return;
+    if(!isNarrow()){ if(isFolded()) setFolded(false); return; }
+    var y = window.scrollY || window.pageYOffset || 0;
+    if(y <= 60){ foldHold = false; if(isFolded()) setFolded(false); }
+    else if(y > 260 && !foldHold && !chipInputOpen()){
+      /* 접힐 때 줄어드는 높이만큼 아래 내용이 있어야 화면이 튀지 않는다 */
+      var left = document.documentElement.scrollHeight - y - window.innerHeight;
+      if(left < 280) return;
+      if(!isFolded()) setFolded(true);
+    }
+  }
+  window.addEventListener('scroll', syncFold, {passive:true});
+  window.addEventListener('resize', syncFold);
+  $('#filterSum').addEventListener('click', function(){
+    foldHold = true;
+    setFolded(false);
+  });
 
   /* ---------------- render: cards ---------------- */
   function hayOf(it){
@@ -1906,8 +1975,6 @@
     render();
     window.scrollTo({top:0, behavior:'smooth'});
   });
-  $('#subchips').addEventListener('scroll', updateChipFade, {passive:true});
-
   $('#newSubOk').addEventListener('click', createSubFromBar);
   $('#newSubInput').addEventListener('keydown', function(ev){
     if(ev.key === 'Enter'){ ev.preventDefault(); createSubFromBar(); }
@@ -1933,8 +2000,6 @@
   }
 
   $('#newColOk').addEventListener('click', createCollectionFromBar);
-  $('#chips').addEventListener('scroll', updateChipFade, {passive:true});
-  window.addEventListener('resize', updateChipFade);
   $('#newColInput').addEventListener('keydown', function(ev){
     if(ev.key === 'Enter'){ ev.preventDefault(); createCollectionFromBar(); }
   });
@@ -2141,6 +2206,7 @@
   state.loading = true;
   render();
   loadAll();
+  syncFold();
 
   $('#refresh').addEventListener('click', function(){ loadAll(true); });
   document.addEventListener('visibilitychange', function(){
