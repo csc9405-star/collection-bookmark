@@ -551,7 +551,7 @@
     background:var(--line-2);color:var(--ink-2);
   }
   .vtab.on .vcnt{background:var(--accent-soft);color:var(--accent-ink)}
-  .mapwrap{display:flex;flex-direction:column;gap:12px;padding-bottom:84px}
+  .mapwrap{display:flex;flex-direction:column;gap:12px;padding:6px 0 84px}
   .mapfilters{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
   .mchip{
     height:30px;padding:0 11px;border-radius:999px;
@@ -2396,9 +2396,9 @@
   function ensureMap(){
     if(mapState.map || typeof L === 'undefined') return mapState.map;
     var m = L.map('bmMap', { zoomControl: true, attributionControl: true }).setView([35.22, 126.82], 9);
-    L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
       maxZoom: 19,
-      attribution: '&copy; OpenStreetMap &copy; CARTO'
+      attribution: '&copy; OpenStreetMap contributors'
     }).addTo(m);
     mapState.map = m;
     mapState.layer = L.layerGroup().addTo(m);
@@ -2492,7 +2492,7 @@
     if(bounds.length === 1){
       m.setView(bounds[0], 14);
     }else if(bounds.length > 1){
-      m.fitBounds(bounds, { padding: [36, 36], maxZoom: 13 });
+      m.fitBounds(bounds, { padding: [48, 48], maxZoom: 13 });
     }
   }
 
@@ -2509,10 +2509,11 @@
     $('#chipWrap').hidden = isMap;
     $('#filterSum').hidden = isMap ? true : $('#filterSum').hidden;
     if(isMap){
+      try{ window.scrollTo(0, 0); }catch(e){}
       renderMap();
       setTimeout(function(){
         if(mapState.map){ mapState.map.invalidateSize(); renderMap(); }
-      }, 60);
+      }, 80);
     }else{
       syncFold();
     }
