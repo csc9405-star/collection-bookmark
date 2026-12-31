@@ -16,6 +16,8 @@
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="icon" type="image/png" sizes="512x512" href="icon-512.png">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
 <style>
   :root{
     --paper:#FBF6EE;
@@ -529,6 +531,112 @@
   @media (prefers-reduced-motion: reduce){
     *{transition:none !important;animation:none !important}
   }
+  /* ============ view tabs & map ============ */
+  .viewtabs{
+    display:flex;gap:6px;margin:10px 0 2px;padding:4px;
+    background:var(--paper-2);border:1px solid var(--line);border-radius:12px;
+  }
+  .vtab{
+    flex:1;height:34px;border:0;border-radius:9px;background:transparent;
+    color:var(--ink-2);font:600 13.5px/1 var(--sans);cursor:pointer;
+    display:flex;align-items:center;justify-content:center;gap:6px;
+    transition:background .15s,color .15s,box-shadow .15s;
+  }
+  .vtab.on{
+    background:var(--card);color:var(--ink);
+    box-shadow:0 1px 3px rgba(0,0,0,.08);
+  }
+  .vtab .vcnt{
+    font:600 11px/1 var(--mono);padding:2px 6px;border-radius:999px;
+    background:var(--line-2);color:var(--ink-2);
+  }
+  .vtab.on .vcnt{background:var(--accent-soft);color:var(--accent-ink)}
+  .mapwrap{display:flex;flex-direction:column;gap:12px;padding-bottom:84px}
+  .mapfilters{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+  .mchip{
+    height:30px;padding:0 11px;border-radius:999px;
+    border:1px solid var(--line);background:var(--card);color:var(--ink-2);
+    font:600 12.5px/1 var(--sans);cursor:pointer;display:inline-flex;align-items:center;gap:5px;
+  }
+  .mchip.on{background:var(--ink);border-color:var(--ink);color:var(--card)}
+  .mchip.food.on{background:#C2512F;border-color:#C2512F;color:#fff}
+  .mchip.cafe.on{background:#8C5E3C;border-color:#8C5E3C;color:#fff}
+  .mdiv{width:1px;height:18px;background:var(--line);margin:0 2px}
+  .mapbox{
+    position:relative;height:52vh;min-height:320px;max-height:520px;
+    border-radius:16px;overflow:hidden;border:1px solid var(--line);
+    background:var(--paper-2);box-shadow:var(--shadow);
+  }
+  #bmMap{width:100%;height:100%;z-index:1}
+  .mapreset{
+    position:absolute;top:10px;right:10px;z-index:450;
+    height:32px;padding:0 10px;border-radius:9px;
+    border:1px solid var(--line);background:var(--card);color:var(--ink);
+    font:600 12px/1 var(--sans);cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.12);
+  }
+  .mapempty{
+    padding:18px 14px;text-align:center;color:var(--ink-2);font-size:13px;
+    background:var(--card);border:1px dashed var(--line);border-radius:12px;
+  }
+  .pin-mk{
+    width:32px;height:32px;border-radius:50%;
+    display:flex;align-items:center;justify-content:center;
+    font-size:15px;color:#fff;border:2.5px solid #fff;
+    box-shadow:0 3px 10px rgba(0,0,0,.28);transition:transform .15s;
+  }
+  .pin-mk.food{background:#C2512F}
+  .pin-mk.cafe{background:#8C5E3C}
+  .pin-mk:hover{transform:scale(1.12)}
+  .leaflet-popup-content-wrapper{
+    background:var(--card);color:var(--ink);border-radius:14px;
+    box-shadow:0 10px 26px rgba(0,0,0,.22);border:1px solid var(--line);
+  }
+  .leaflet-popup-tip{background:var(--card)}
+  .leaflet-popup-content{margin:12px 14px;min-width:205px;font-family:var(--sans)}
+  .pop-top{display:flex;align-items:center;gap:6px;margin-bottom:5px}
+  .pop-badge{
+    font:700 11px/1 var(--sans);padding:3px 7px;border-radius:999px;color:#fff;
+  }
+  .pop-badge.food{background:#C2512F}
+  .pop-badge.cafe{background:#8C5E3C}
+  .pop-sub{font:600 11px/1 var(--sans);color:var(--ink-2)}
+  .pop-title{font:700 14.5px/1.3 var(--sans);margin-bottom:4px;color:var(--ink)}
+  .pop-addr{font:400 11.5px/1.35 var(--sans);color:var(--ink-2);margin-bottom:6px}
+  .pop-memo{font:400 11.5px/1.4 var(--sans);color:var(--ink);opacity:.86;margin-bottom:9px;
+    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .pop-acts{display:flex;gap:6px}
+  .pop-btn{
+    flex:1;height:28px;border-radius:8px;border:1px solid var(--line);
+    background:var(--paper-2);color:var(--ink);font:600 11.5px/26px var(--sans);
+    text-align:center;text-decoration:none;cursor:pointer;padding:0 6px;white-space:nowrap;
+  }
+  .pop-btn.primary{background:var(--ink);border-color:var(--ink);color:var(--card)}
+  .maplist{display:flex;flex-direction:column;gap:8px}
+  .mcard{
+    display:flex;align-items:center;gap:11px;padding:11px 12px;
+    background:var(--card);border:1px solid var(--line);border-radius:13px;
+    cursor:pointer;text-align:left;width:100%;box-shadow:var(--shadow);
+  }
+  .mcard:active{transform:scale(.99)}
+  .mcard-ico{
+    width:36px;height:36px;border-radius:10px;flex:0 0 36px;
+    display:flex;align-items:center;justify-content:center;font-size:17px;color:#fff;
+  }
+  .mcard-ico.food{background:#C2512F}
+  .mcard-ico.cafe{background:#8C5E3C}
+  .mcard-body{min-width:0;flex:1}
+  .mcard-title{font:700 14px/1.3 var(--sans);color:var(--ink);
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .mcard-sub{font:400 12px/1.35 var(--sans);color:var(--ink-2);margin-top:2px;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .mcard-reg{
+    font:600 11px/1 var(--sans);padding:4px 8px;border-radius:999px;
+    background:var(--paper-2);color:var(--ink-2);flex:0 0 auto;
+  }
+  @media (prefers-color-scheme: dark){
+    .leaflet-tile-pane{filter:brightness(.86) contrast(1.06) saturate(.88)}
+    .leaflet-container{background:#1b1a1f}
+  }
 </style>
 </head>
 <body>
@@ -552,7 +660,12 @@
         </button>
       </div>
 
-      <div class="search">
+      <div class="viewtabs" role="tablist" aria-label="보기 전환">
+        <button type="button" class="vtab on" id="tabList" role="tab" aria-selected="true">📚 목록</button>
+        <button type="button" class="vtab" id="tabMap" role="tab" aria-selected="false">🗺 맛집·카페 지도 <span class="vcnt" id="mapTabCnt">0</span></button>
+      </div>
+
+      <div class="search" id="searchBar">
         <span class="sic" aria-hidden="true">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 4.5 4.5"/></svg>
         </span>
@@ -596,6 +709,7 @@
   </header>
 
   <main class="wrap">
+    <div id="listView">
     <div class="pfbar" id="pfbar" hidden></div>
     <div class="listmeta">
       <span class="lead" id="listLead"></span>
@@ -611,6 +725,16 @@
         JSON으로 백업하기
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11"/><path d="M7.5 10.5 12 15l4.5-4.5"/><path d="M4.5 16.5v2a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-2"/></svg>
       </button>
+    </section>
+    </div>
+
+    <section class="mapwrap" id="mapView" hidden>
+      <div class="mapfilters" id="mapFilters"></div>
+      <div class="mapbox">
+        <div id="bmMap"></div>
+        <button type="button" class="mapreset" id="mapReset">전체 보기</button>
+      </div>
+      <div class="maplist" id="mapList"></div>
     </section>
   </main>
 
@@ -2210,6 +2334,227 @@
   document.addEventListener('visibilitychange', function(){
     if(document.visibilityState === 'visible') loadAll(true);
   });
+
+  /* ---------------- 맛집·카페 지도 탭 ---------------- */
+  var PLACE_META = {
+    'seed-jangsu': {
+      lat: 35.1203687, lng: 126.8644409,
+      addr: '광주 서구 풍암신흥로11번길 6',
+      mapUrl: 'http://place.map.kakao.com/9410153'
+    },
+    'seed-nogeum': {
+      lat: 35.1523757, lng: 126.8656696,
+      addr: '광주 서구 월드컵4강로181번길 34',
+      mapUrl: 'http://place.map.kakao.com/1769734636'
+    },
+    'dhkhpmvs9kc': {
+      lat: 35.336284, lng: 126.3843023,
+      addr: '전남 영광군 백수읍 해안로 737',
+      mapUrl: 'https://maps.google.com/?cid=456912957095913968&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA'
+    },
+    'dhnjj0ah8ja': {
+      lat: 35.0466192, lng: 126.9632882,
+      addr: '전남 화순군 화순읍 대리 508-2',
+      mapUrl: 'https://maps.google.com/?cid=9626119842863134805&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA'
+    },
+    'dhg_cv6j7oi': {
+      lat: 35.5049674, lng: 126.7945756,
+      addr: '전북 정읍시 입암면 입암중앙길 7',
+      mapUrl: 'http://place.map.kakao.com/797296967'
+    }
+  };
+  var mapState = { view: 'list', col: 'all', reg: 'all', map: null, layer: null, markers: {} };
+
+  function parseCoords(it){
+    var m = PLACE_META[it.id];
+    if(m) return m;
+    var memo = it.memo || '';
+    var cm = memo.match(/(-?\d{1,2}\.\d{3,})\s*,\s*(-?\d{1,3}\.\d{3,})/);
+    if(cm){
+      var am = memo.match(/주소\s*:\s*([^\n]+)/);
+      var lat = parseFloat(cm[1]), lng = parseFloat(cm[2]);
+      return {
+        lat: lat, lng: lng,
+        addr: am ? am[1].trim() : (it.subcollection || ''),
+        mapUrl: 'https://map.kakao.com/link/map/' + encodeURIComponent(it.title) + ',' + lat + ',' + lng
+      };
+    }
+    return null;
+  }
+
+  function mapPlacesAll(){
+    return state.items.filter(function(it){
+      return (it.collection === '맛집' || it.collection === '카페') && parseCoords(it);
+    });
+  }
+
+  function updateMapTabCount(){
+    var el = $('#mapTabCnt');
+    if(el) el.textContent = String(mapPlacesAll().length);
+  }
+
+  function ensureMap(){
+    if(mapState.map || typeof L === 'undefined') return mapState.map;
+    var m = L.map('bmMap', { zoomControl: true, attributionControl: true }).setView([35.22, 126.82], 9);
+    L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
+      maxZoom: 19,
+      attribution: '&copy; OpenStreetMap &copy; CARTO'
+    }).addTo(m);
+    mapState.map = m;
+    mapState.layer = L.layerGroup().addTo(m);
+    return m;
+  }
+
+  function renderMap(){
+    updateMapTabCount();
+    if(mapState.view !== 'map') return;
+    var all = mapPlacesAll();
+    var regions = [];
+    all.forEach(function(it){
+      var r = it.subcollection || '';
+      if(r && regions.indexOf(r) === -1) regions.push(r);
+    });
+
+    var cntFood = all.filter(function(i){ return i.collection === '맛집'; }).length;
+    var cntCafe = all.filter(function(i){ return i.collection === '카페'; }).length;
+    var fHtml = ''
+      + '<button type="button" class="mchip' + (mapState.col === 'all' ? ' on' : '') + '" data-mcol="all">전체 ' + all.length + '</button>'
+      + '<button type="button" class="mchip food' + (mapState.col === '맛집' ? ' on' : '') + '" data-mcol="맛집">🍽 맛집 ' + cntFood + '</button>'
+      + '<button type="button" class="mchip cafe' + (mapState.col === '카페' ? ' on' : '') + '" data-mcol="카페">☕ 카페 ' + cntCafe + '</button>';
+    if(regions.length){
+      fHtml += '<span class="mdiv" aria-hidden="true"></span>'
+        + '<button type="button" class="mchip' + (mapState.reg === 'all' ? ' on' : '') + '" data-mreg="all">지역 전체</button>'
+        + regions.map(function(r){
+          return '<button type="button" class="mchip' + (mapState.reg === r ? ' on' : '') + '" data-mreg="' + esc(r) + '">' + esc(r) + '</button>';
+        }).join('');
+    }
+    var mf = $('#mapFilters');
+    if(mf) mf.innerHTML = fHtml;
+
+    var shown = all.filter(function(it){
+      if(mapState.col !== 'all' && it.collection !== mapState.col) return false;
+      if(mapState.reg !== 'all' && (it.subcollection || '') !== mapState.reg) return false;
+      return true;
+    });
+
+    var listBox = $('#mapList');
+    if(listBox){
+      if(!shown.length){
+        listBox.innerHTML = '<div class="mapempty">이 조건에 맞는 장소가 없어요.</div>';
+      }else{
+        listBox.innerHTML = shown.map(function(it){
+          var meta = parseCoords(it);
+          var isFood = it.collection === '맛집';
+          return '<button type="button" class="mcard" data-mid="' + esc(it.id) + '">'
+            + '<span class="mcard-ico ' + (isFood ? 'food' : 'cafe') + '">' + (isFood ? '🍽' : '☕') + '</span>'
+            + '<span class="mcard-body">'
+            + '<div class="mcard-title">' + esc(it.title) + '</div>'
+            + '<div class="mcard-sub">' + esc(meta.addr || it.memo || '') + '</div>'
+            + '</span>'
+            + (it.subcollection ? '<span class="mcard-reg">' + esc(it.subcollection) + '</span>' : '')
+            + '</button>';
+        }).join('');
+      }
+    }
+
+    var m = ensureMap();
+    if(!m) return;
+    mapState.layer.clearLayers();
+    mapState.markers = {};
+    var bounds = [];
+    shown.forEach(function(it){
+      var meta = parseCoords(it);
+      var isFood = it.collection === '맛집';
+      var icon = L.divIcon({
+        className: '',
+        html: '<div class="pin-mk ' + (isFood ? 'food' : 'cafe') + '">' + (isFood ? '🍽' : '☕') + '</div>',
+        iconSize: [32, 32],
+        iconAnchor: [16, 16],
+        popupAnchor: [0, -14]
+      });
+      var pop = '<div class="pop-top">'
+        + '<span class="pop-badge ' + (isFood ? 'food' : 'cafe') + '">' + esc(it.collection) + '</span>'
+        + (it.subcollection ? '<span class="pop-sub">' + esc(it.subcollection) + '</span>' : '')
+        + '</div>'
+        + '<div class="pop-title">' + esc(it.title) + '</div>'
+        + (meta.addr ? '<div class="pop-addr">' + esc(meta.addr) + '</div>' : '')
+        + (it.memo ? '<div class="pop-memo">' + esc(it.memo.replace(/\n+/g, ' ')) + '</div>' : '')
+        + '<div class="pop-acts">'
+        + '<button type="button" class="pop-btn" data-mdetail="' + esc(it.id) + '">상세</button>'
+        + '<a class="pop-btn primary" href="' + esc(meta.mapUrl) + '" target="_blank" rel="noopener">지도 앱</a>'
+        + '<a class="pop-btn" href="' + esc(it.url) + '" target="_blank" rel="noopener">원문</a>'
+        + '</div>';
+      var mk = L.marker([meta.lat, meta.lng], { icon: icon }).bindPopup(pop, { maxWidth: 270 });
+      mk.addTo(mapState.layer);
+      mapState.markers[it.id] = mk;
+      bounds.push([meta.lat, meta.lng]);
+    });
+    if(bounds.length === 1){
+      m.setView(bounds[0], 14);
+    }else if(bounds.length > 1){
+      m.fitBounds(bounds, { padding: [36, 36], maxZoom: 13 });
+    }
+  }
+
+  function switchView(v){
+    mapState.view = v;
+    var isMap = v === 'map';
+    $('#tabList').classList.toggle('on', !isMap);
+    $('#tabList').setAttribute('aria-selected', String(!isMap));
+    $('#tabMap').classList.toggle('on', isMap);
+    $('#tabMap').setAttribute('aria-selected', String(isMap));
+    $('#listView').hidden = isMap;
+    $('#mapView').hidden = !isMap;
+    $('#searchBar').hidden = isMap;
+    $('#chipWrap').hidden = isMap;
+    $('#filterSum').hidden = isMap ? true : $('#filterSum').hidden;
+    if(isMap){
+      renderMap();
+      setTimeout(function(){
+        if(mapState.map){ mapState.map.invalidateSize(); renderMap(); }
+      }, 60);
+    }else{
+      syncFold();
+    }
+  }
+
+  $('#tabList').addEventListener('click', function(){ switchView('list'); });
+  $('#tabMap').addEventListener('click', function(){ switchView('map'); });
+  $('#mapReset').addEventListener('click', function(){
+    mapState.col = 'all'; mapState.reg = 'all'; renderMap();
+  });
+  $('#mapFilters').addEventListener('click', function(ev){
+    var b = ev.target.closest('button');
+    if(!b) return;
+    if(b.dataset.mcol){ mapState.col = b.dataset.mcol; renderMap(); }
+    else if(b.dataset.mreg){ mapState.reg = b.dataset.mreg; renderMap(); }
+  });
+  $('#mapList').addEventListener('click', function(ev){
+    var c = ev.target.closest('.mcard');
+    if(!c) return;
+    var id = c.dataset.mid;
+    var mk = mapState.markers[id];
+    var it = state.items.find(function(x){ return x.id === id; });
+    var meta = it && parseCoords(it);
+    if(mapState.map && meta && mk){
+      mapState.map.flyTo([meta.lat, meta.lng], 14, { duration: 0.5 });
+      setTimeout(function(){ mk.openPopup(); }, 250);
+    }
+  });
+  $('#bmMap').addEventListener('click', function(ev){
+    var b = ev.target.closest('[data-mdetail]');
+    if(!b) return;
+    var id = b.dataset.mdetail;
+    if(typeof openDetail === 'function') openDetail(id);
+  });
+
+  var _origRender = render;
+  render = function(){
+    _origRender();
+    updateMapTabCount();
+    if(mapState.view === 'map') renderMap();
+  };
+  updateMapTabCount();
 })();
 </script>
 </body>
