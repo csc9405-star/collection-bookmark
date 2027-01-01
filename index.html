@@ -2517,9 +2517,9 @@
       bounds.push([meta.lat, meta.lng]);
     });
     if(bounds.length === 1){
-      m.setView(bounds[0], 14);
+      m.setView(bounds[0], 13);
     }else if(bounds.length > 1){
-      m.fitBounds(bounds, { padding: [48, 48], maxZoom: 13 });
+      m.fitBounds(bounds, { padding: [28, 28], maxZoom: 12 });
     }
   }
 
