@@ -2423,9 +2423,9 @@
   function ensureMap(){
     if(mapState.map || typeof L === 'undefined') return mapState.map;
     var m = L.map('bmMap', { zoomControl: true, attributionControl: true }).setView([35.22, 126.82], 9);
-    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    L.tileLayer('https://mt1.google.com/vt/lyrs=m&hl=ko&scale=2&x={x}&y={y}&z={z}', {
       maxZoom: 19,
-      attribution: '&copy; OpenStreetMap contributors'
+      attribution: '&copy; Google'
     }).addTo(m);
     mapState.map = m;
     mapState.layer = L.layerGroup().addTo(m);
